@@ -7,6 +7,8 @@ import 'login_page.dart';
 
 
 class TaskListPage extends StatefulWidget {
+
+  
   @override
   _TaskListPageState createState() => _TaskListPageState();
 }
@@ -14,24 +16,56 @@ class TaskListPage extends StatefulWidget {
 
 
 class _TaskListPageState extends State<TaskListPage> {
-
+  
+ 
 
   final TaskService taskService = TaskService();
+   String username = "";
   late Future<List<Task>> taskListFuture;
+
+ 
+
+  /*
+  @override
+  void initState() {
+    super.initState();
+
+    //load tasks
+    taskListFuture = taskService.getTasks();
+
+    //load username from token
+      getUsername().then((value) {
+    setState(() {
+      username = value ?? "Guest"; // Default if username is null
+    });
+  });
+  }*/
 
 
 
   @override
-  void initState() {
-    super.initState();
-    taskListFuture = taskService.getTasks();
-  }
+void initState() {
+  super.initState();
+  taskListFuture = taskService.getTasks();
+
+
+  taskService.getUsername().then((value) {
+    setState(() {
+      username = value ?? "Guest";
+    });
+  });
+}
+
 
   void refreshTasks() {
     setState(() {
       taskListFuture = taskService.getTasks();
     });
   }
+
+ 
+  
+  
 
 
 
@@ -132,10 +166,11 @@ class _TaskListPageState extends State<TaskListPage> {
             ElevatedButton(
               onPressed: () async {
                 if (titleController.text.isNotEmpty && descController.text.isNotEmpty) {
-                  await taskService.updateTask(
-                    task.id!,
-                    titleController.text,
-                    descController.text,
+                  await taskService.updateTaskdetails(
+                            task.id!,
+                            titleController.text,
+                            descController.text,
+                            task.status, // or "pending"/"completed" as you prefer
                   );
                   Navigator.pop(context);
                   refreshTasks();
@@ -179,7 +214,10 @@ class _TaskListPageState extends State<TaskListPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("Tasks", style:TextStyle(color:Colors.white)),
+       title: Text(username, style:TextStyle(color:Colors.white)),
+ 
+
+
         backgroundColor: Color.fromARGB(255, 2, 21, 42),
 
         actions: [
@@ -197,9 +235,11 @@ class _TaskListPageState extends State<TaskListPage> {
           ),
         ],
 
-
-        
       ),
+
+
+
+
       body: FutureBuilder<List<Task>>(
         future: taskListFuture,
         builder: (context, snapshot) {
@@ -272,4 +312,6 @@ class _TaskListPageState extends State<TaskListPage> {
       ),
     );
   }
+  
+
 }

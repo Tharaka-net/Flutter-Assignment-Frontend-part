@@ -31,11 +31,12 @@ environment:
 
 
 dependencies:
+  jwt_decoder: ^2.0.1
   flutter:
     sdk: flutter
   http: ^1.1.0   # Add this line
   shared_preferences: ^2.2.0
-
+  
 
 
   # The following adds the Cupertino Icons font to your application.
