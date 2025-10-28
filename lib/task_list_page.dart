@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import '../models/task.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -20,7 +22,7 @@ class _TaskListPageState extends State<TaskListPage> {
  
 
   final TaskService taskService = TaskService();
-   String username = "";
+   String username = "Guest";
   late Future<List<Task>> taskListFuture;
 
  
@@ -47,20 +49,18 @@ class _TaskListPageState extends State<TaskListPage> {
 void initState() {
   super.initState();
   taskListFuture = taskService.getTasks();
-
-
-  taskService.getUsername().then((value) {
-    setState(() {
-      username = value ?? "Guest";
-    });
-  });
+   taskService.loadUsername().then((savedName) {
+      setState(() {
+        username = savedName ?? "Guest";
+      });
+   });
 }
 
 
   void refreshTasks() {
     setState(() {
       taskListFuture = taskService.getTasks();
-    });
+    }); 
   }
 
  
@@ -207,40 +207,151 @@ void initState() {
   }
 
 
+//edit username
+void _showEditNameDialog() {
+  TextEditingController nameController = TextEditingController(text: username);
+
+  showDialog(
+    context: context,
+    builder: (context) {
+      return AlertDialog(
+        title: Text("Edit Name"),
+        content: TextField(
+          controller: nameController,
+          decoration: InputDecoration(labelText: "Name"),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text("Cancel"),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              String newName = nameController.text.trim();
+              if (newName.isNotEmpty) {
+                await (newName);
+                Navigator.pop(context);
+              }
+            },
+            child: Text("Save"),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+
+
+
+
+
+
+
+
+
 
 
   
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-       title: Text(username, style:TextStyle(color:Colors.white)),
- 
+    appBar: PreferredSize(
+  preferredSize: const Size.fromHeight(100), // gives enough vertical space
+  child: AppBar(
+    backgroundColor: Colors.white,
+    elevation: 0,
+    toolbarHeight: 100, // 👈 expand the height
+    title: Column(
+      crossAxisAlignment: CrossAxisAlignment.start, // align to left
+      children: [
+        // 🔹 App name on first line
 
+       Container(   
+          margin: const EdgeInsets.only(top: 8), // 👈 Adds top space
+         
 
-        backgroundColor: Color.fromARGB(255, 2, 21, 42),
-
-        actions: [
-          Container(
-            margin: EdgeInsets.only(right: 10), // optional spacing
-            decoration: BoxDecoration(
-              color: Colors.white, // background color
-              shape: BoxShape.circle,
-            ),
-            child: IconButton(
-              icon: Icon(Icons.logout, color: Colors.black), // icon color
-              onPressed: logout,
-              tooltip: "Logout",
-            ),
+        child:const Text(
+          "T r u s t +",
+          style: TextStyle(
+            color: Color.fromARGB(255, 1, 5, 28),
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
           ),
-        ],
+        ),
+       ),
+        const SizedBox(height: 15),
 
+        // 🔹 Username + Avatar moved to next line
+        InkWell(
+          onTap: _showEditNameDialog, // tap to edit name
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircleAvatar(
+                radius: 18,
+                backgroundImage: const AssetImage('assets/profile.jpg'),
+                backgroundColor: const Color.fromARGB(255, 19, 115, 179),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                username,
+                style: const TextStyle(
+                  color: Color.fromARGB(255, 17, 16, 16),
+                  fontSize: 20,
+                  fontWeight: FontWeight.w500,
+             
+                  
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+
+      bottom: const PreferredSize(
+    preferredSize: Size.fromHeight(1.0),
+    child: Divider(
+      height: 0,
+      thickness: 0,
+      color: Colors.black, // 👈 black line here
+    ),
+  ),
+
+    // 🔹 Logout button stays on right side
+    actions: [
+      Container(
+        margin: const EdgeInsets.only(right: 10),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          shape: BoxShape.circle,
+        ),
+        child: IconButton(
+          icon: const Icon(Icons.logout, color: Colors.black),
+          onPressed: logout,
+          tooltip: "Logout",
+        ),
       ),
+    ],
+  ),
+),
 
 
 
 
-      body: FutureBuilder<List<Task>>(
+
+      body:Column(
+        
+         children: [
+          
+          SizedBox(height: 16),
+
+          Expanded(
+
+            child:
+        
+         FutureBuilder<List<Task>>(
         future: taskListFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
@@ -254,9 +365,14 @@ void initState() {
           List<Task> tasks = snapshot.data!;
 
           return ListView.builder(
+            
             itemCount: tasks.length,
             itemBuilder: (context, index) {
               Task task = tasks[index];
+          
+
+
+
               return Card(
                 margin: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 child: ListTile(
@@ -305,12 +421,61 @@ void initState() {
           );
         },
       ),
+
+          ),
+         ],
+      ),
+    
+      
+
+
+
+
       floatingActionButton: FloatingActionButton(
         onPressed: addTaskDialog,
-        child: Icon(Icons.add,   color: Colors.white,  ),
-        backgroundColor: Color.fromARGB(255, 2, 21, 42),
+        child: Icon(Icons.add,   color: const Color.fromARGB(255, 8, 1, 56),  ),
+        backgroundColor: Color.fromARGB(255, 241, 241, 242),
       ),
+
+bottomNavigationBar: Container(
+  decoration: BoxDecoration(
+    border: Border(
+      top: BorderSide(
+        color: Colors.black, // line color
+        width: 0, // line thickness
+      ),
+    ),
+  ),
+  child: BottomNavigationBar(
+   // currentIndex: _selectedIndex,
+   // onTap: _onItemTapped,
+    selectedItemColor: Colors.blueAccent,
+    unselectedItemColor: const Color.fromARGB(255, 5, 5, 5),
+    backgroundColor: const Color.fromARGB(255, 245, 247, 249),
+    type: BottomNavigationBarType.fixed,
+    items: [
+      BottomNavigationBarItem(
+        icon: Icon(Icons.home_outlined),
+        label: 'Home',
+      ),
+      BottomNavigationBarItem(
+        icon: Icon(Icons.chat_bubble_outline),
+        label: 'Chat',
+      ),
+      BottomNavigationBarItem(
+        icon: Icon(Icons.favorite_outline),
+        label: 'Grind',
+      ),
+      BottomNavigationBarItem(
+        icon: Icon(Icons.person_outline),
+        label: 'Profile',
+      ),
+    ],
+  ),
+)
     );
+
+  
   }
   
 

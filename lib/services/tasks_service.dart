@@ -16,19 +16,11 @@ class TaskService {
     return prefs.getString("token");
   }
 
-  //fetched user name
-  Future<String?> getUsername() async {
-  String? token = await getToken();
-
-  if (token != null && !JwtDecoder.isExpired(token)) {
-    Map<String, dynamic> decodedToken = JwtDecoder.decode(token);
-
-    // 'username' key must match your backend token payload
-    return decodedToken["username"];
+  Future<String?> loadUsername() async {
+    final prefs = await SharedPreferences.getInstance();
+    String? savedName = prefs.getString("name"); // Read saved name
+    return savedName;
   }
-  return null;
-}
-
 
 
 
@@ -53,30 +45,6 @@ class TaskService {
     return Task.fromJson(json.decode(response.body));
   }
 
-
-
-/*
-Future<Task> updateTask(int id, String title, String description) async {
-  String? token = await getToken();
-  var response = await http.put(
-    Uri.parse("$baseUrl/$id"),
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": "Bearer $token",
-    },
-    body: json.encode({
-      "title": title,
-      "description": description,
-    }),
-  );
-
-  if (response.statusCode == 200) {
-    return Task.fromJson(json.decode(response.body));
-  } else {
-    throw Exception("Failed to update task");
-  }
-}
-*/
 
 
 Future<Task> updateTaskdetails(int id, String title, String description, String status) async {

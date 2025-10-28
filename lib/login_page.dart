@@ -45,7 +45,7 @@ class _LoginPageState extends State<LoginPage> {
     //save jwt token using above code
     SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setString("token", data["token"]);
-
+    await prefs.setString("name", data["name"]); // Save name here
 
 
       Navigator.pushReplacement(
